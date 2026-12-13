@@ -8,7 +8,7 @@ const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePa
 const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
 const page = await context.newPage();
 page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
-page.on('console', (m) => { if (m.type() === 'error') errors.push(`console: ${m.text()}`); });
+page.on('console', (m) => { if (m.type() === 'error' && !m.text().includes('status of 401')) errors.push(`console: ${m.text()}`); });
 page.on('dialog', (d) => d.accept());
 
 const step = async (name, fn) => {
@@ -256,6 +256,98 @@ await step('progression, conditions, réglages, hors-ligne', async () => {
   if ((await store()).settings.knowledge !== 'revision') throw new Error('réglages non enregistrés');
   await go('#/hors-ligne');
   await page.getByText('Mode hors-ligne').waitFor();
+});
+
+await step('compétition : assistant sans IA, minuteurs, journal, poule', async () => {
+  await go('#/live');
+  await page.locator('#askQ').fill('temps de repos minimum entre deux matchs');
+  await page.locator('#askForm button[type="submit"]').click();
+  await page.locator('.sources li a').first().waitFor({ timeout: 20000 });
+  await page.locator('#tLabel').fill('Terrain 3');
+  await page.locator('[data-preset="repos20"]').click();
+  await page.locator('.ltimer .tt').waitFor();
+  await page.locator('#iType').selectOption('retard');
+  await page.locator('#iCourt').fill('T3');
+  await page.locator('#iText').fill('Joueur arrivé 3 min après l’appel, match lancé.');
+  await page.locator('#logForm button[type="submit"]').click();
+  await page.locator('.log li').waitFor();
+  const st = await store();
+  if (st.live.timers.length !== 1 || !st.live.timers[0].label.startsWith('Terrain 3')) throw new Error('minuteur non enregistré');
+  if (st.live.incidents.length !== 1 || st.live.incidents[0].type !== 'retard') throw new Error('journal non enregistré');
+  await go('#/live/poule');
+  await page.locator('#pNames').fill('A\nB\nC');
+  await page.locator('#pNames').blur();
+  await page.locator('[data-pair="0-1"]').fill('21-10 21-12'); await page.locator('[data-pair="0-1"]').blur();
+  await page.locator('[data-pair="0-2"]').fill('10-21 10-21'); await page.locator('[data-pair="0-2"]').blur();
+  await page.locator('[data-pair="1-2"]').fill('21-15 21-15'); await page.locator('[data-pair="1-2"]').blur();
+  await page.locator('#pRes table').waitFor();
+  const rows = await page.locator('#pRes tbody tr td:nth-child(2)').allTextContents();
+  if (rows.length !== 3) throw new Error(`classement incomplet : ${rows}`);
+});
+
+await step('assistant IA Claude (API simulée) : clé locale, extraits, citations', async () => {
+  let seen = null;
+  await page.route('https://api.anthropic.com/v1/messages', async (route) => {
+    const req = route.request();
+    seen = { h: req.headers(), body: JSON.parse(req.postData()) };
+    const ev = (o) => `event: ${o.type}\ndata: ${JSON.stringify(o)}\n\n`;
+    const body = [
+      ev({ type: 'message_start', message: { id: 'm', role: 'assistant', content: [] } }),
+      ev({ type: 'content_block_start', index: 0, content_block: { type: 'text', text: '' } }),
+      ev({ type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: 'Le temps de repos est de **20 minutes** minimum ' } }),
+      ev({ type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: '(RGC 2.16 [1]).' } }),
+      ev({ type: 'message_delta', delta: { stop_reason: 'end_turn' } }),
+      ev({ type: 'message_stop' }),
+    ].join('');
+    await route.fulfill({ status: 200, headers: { 'content-type': 'text/event-stream', 'access-control-allow-origin': '*' }, body });
+  });
+  await go('#/reglages/ia');
+  await page.locator('#aProv').selectOption('anthropic');
+  await page.locator('#aKey').fill('sk-ant-test-123');
+  await page.locator('[data-act="save"]').click();
+  await go('#/live');
+  await page.locator('#askQ').fill('Quel est le temps de repos entre deux matchs ?');
+  await page.locator('#askForm button[type="submit"]').click();
+  await page.locator('.answer a.cite').waitFor({ timeout: 20000 });
+  if (!seen) throw new Error('API non appelée');
+  if (seen.h['x-api-key'] !== 'sk-ant-test-123' || seen.h['anthropic-dangerous-direct-browser-access'] !== 'true') throw new Error('en-têtes incorrects');
+  if (seen.body.model !== 'claude-opus-5-5' || !seen.body.stream || !seen.body.messages[0].content.includes('<extraits>')) throw new Error('requête incorrecte');
+  if (!(await page.locator('.answer strong').textContent()).includes('20 minutes')) throw new Error('réponse non affichée');
+  const saved = await page.evaluate(() => localStorage.getItem('prepa-ja-v1'));
+  if (saved.includes('sk-ant-test')) throw new Error('clé incluse dans les données exportables');
+  await page.unroute('https://api.anthropic.com/v1/messages');
+  await page.route('https://api.anthropic.com/v1/messages', (route) => route.fulfill({ status: 401, headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' }, body: '{"type":"error","error":{"type":"authentication_error","message":"invalid x-api-key"}}' }));
+  await page.locator('#askForm button[type="submit"]').click();
+  await page.getByText('IA indisponible : 401').waitFor({ timeout: 20000 });
+  await page.locator('.sources li a').first().waitFor();
+  await page.unroute('https://api.anthropic.com/v1/messages');
+  await go('#/reglages/ia');
+  await page.locator('[data-act="forget"]').click();
+  if (await page.evaluate(() => localStorage.getItem('prepa-ja-ai-v1'))) throw new Error('clé non supprimée');
+});
+
+await step('assistant IA Gemini (API compatible OpenAI simulée)', async () => {
+  let seen = null;
+  const url = 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions';
+  await page.route(url, async (route) => {
+    const req = route.request();
+    seen = { h: req.headers(), body: JSON.parse(req.postData()) };
+    const ch = (t) => `data: ${JSON.stringify({ choices: [{ delta: { content: t } }] })}\n\n`;
+    await route.fulfill({ status: 200, headers: { 'content-type': 'text/event-stream', 'access-control-allow-origin': '*' },
+      body: `${ch('Forfait possible **5 minutes** après l’appel ')}${ch('[1].')}data: [DONE]\n\n` });
+  });
+  await go('#/reglages/ia');
+  await page.locator('#aProv').selectOption('gemini');
+  await page.locator('#aKey').fill('gm-test-456');
+  await page.locator('[data-act="save"]').click();
+  await go('#/live');
+  await page.locator('#askQ').fill('Joueur absent après l’appel de son match');
+  await page.locator('#askForm button[type="submit"]').click();
+  await page.locator('.answer a.cite').waitFor({ timeout: 20000 });
+  if (seen.h.authorization !== 'Bearer gm-test-456' || seen.body.model !== 'gemini-flash-latest' || seen.body.messages[0].role !== 'system') throw new Error('requête Gemini incorrecte');
+  await page.unroute(url);
+  await go('#/reglages/ia');
+  await page.locator('[data-act="forget"]').click();
 });
 
 await step('sécurité : import d’un fichier forgé', async () => {

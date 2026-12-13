@@ -1,7 +1,9 @@
 # Prépa JA Badminton — juge-arbitre et arbitre
 
-Application web **installable et utilisable hors ligne** (et application Android) pour préparer les
-examens des officiels techniques de badminton de la FFBaD, en **deux parcours** :
+Application web **installable et utilisable hors ligne** (et application Android) pour les officiels
+techniques de badminton de la FFBaD : **en compétition** (mode « Compétition » : assistant réglementaire
+avec l'IA de votre choix, minuteurs, journal du juge-arbitre, classement de poule) et pour **préparer
+les examens**, en **deux parcours** :
 
 | Parcours | Examen blanc | Contenu |
 |---|---|---|
@@ -17,6 +19,23 @@ questions avec correction expliquée, examens blancs chronométrés, cas pratiqu
 tous les règlements officiels consultables hors ligne.
 
 ## Fonctionnalités
+
+- **Mode Compétition** (onglet dédié, utilisable en live par le juge-arbitre) :
+  - **Assistant réglementaire** : la question est d'abord cherchée sur l'appareil, hors ligne, dans
+    tous les règlements (passages classés par pertinence, avec lien vers l'article). Si une IA est
+    configurée, elle rédige une réponse courte et opérationnelle à partir de ces extraits, en citant
+    les sources [1], [2]… cliquables. Sans IA ou sans réseau, les passages restent affichés.
+  - **IA au choix, avec votre propre clé** (Réglages → Assistant IA) : Claude d'Anthropic (Opus 5.5
+    par défaut, Sonnet 5.5 ou Haiku 5.5, niveau de réflexion réglable), Gemini de Google, Mistral AI, OpenAI, OpenRouter,
+    tout service compatible OpenAI, ou une IA locale (Ollama, LM Studio). La clé reste sur l'appareil
+    (option « ne pas mémoriser »), n'est jamais incluse dans l'export et s'efface en un appui ; les
+    requêtes partent directement de l'appareil vers le service choisi (réponses en flux).
+  - **Minuteurs** nommés (terrain, joueur) : temps de repos 20/30 min, appel → forfait 5 min,
+    préparation 2 min, intervalles 60 s / 120 s, durée libre ; alerte sonore et vibration, même si
+    l'on change d'écran ; conservés en cas de fermeture.
+  - **Journal du juge-arbitre** horodaté (retard, forfait, carton, blessure, réclamation…), à copier
+    ou télécharger pour le rapport.
+  - **Classement de poule** à partir des scores réels, avec le critère de départage appliqué.
 
 - **Premier lancement** : parcours (juge-arbitre ou arbitre), niveau de connaissance (je découvre,
   j'ai des bases, je révise l'examen), priorités de travail et ligue. Ces préférences restent

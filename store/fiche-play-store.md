@@ -44,6 +44,12 @@ UN ENTRAÎNEMENT DIRECT
 • Pas de répétition : les questions déjà maîtrisées reviennent seulement au bon moment, vos erreurs plus vite.
 • « Mes erreurs » pour retravailler les questions ratées.
 
+EN COMPÉTITION : LE MODE LIVE DU JUGE-ARBITRE
+• Assistant réglementaire : posez votre question, l'application retrouve les articles utiles dans tous les règlements, même hors ligne.
+• IA au choix avec votre propre clé (Claude, Gemini, Mistral, OpenAI, OpenRouter ou IA locale) : réponse courte qui cite les articles.
+• Minuteurs : temps de repos, appel et forfait, préparation, intervalles, avec alerte sonore et vibration.
+• Journal du juge-arbitre horodaté pour rédiger le rapport, classement de poule à partir des scores réels.
+
 EXAMENS BLANCS
 Conditions d'examen chronométrées, seuil de réussite, correction détaillée et résultats par thème.
 
@@ -54,7 +60,7 @@ Guide du Badminton, Règles officielles du badminton et règlements de votre lig
 Au premier lancement, indiquez votre parcours, votre niveau, vos priorités et votre ligue : les séries s'adaptent. Les questions se mettent à jour automatiquement dès qu'une connexion est disponible.
 
 RESPECT DE LA VIE PRIVÉE
-Aucun compte, aucune publicité, aucune donnée collectée : votre progression reste sur votre téléphone.
+Aucun compte, aucune publicité : votre progression et votre journal restent sur votre téléphone. L'assistant IA est facultatif et n'envoie vos questions qu'au service que vous avez choisi.
 
 Application indépendante, non éditée par la Fédération Française de Badminton ni par les ligues. Seuls les textes officiels font foi.
 ```
@@ -72,11 +78,17 @@ Application indépendante, non éditée par la Fédération Française de Badmin
 - **Annonces** : l'application ne contient pas d'annonces.
 - **Classification du contenu** : catégorie « Référence, actualités ou éducation » ; aucune violence, aucun contenu sexuel, aucun langage grossier, aucune substance, aucun jeu d'argent, pas d'interaction entre utilisateurs, pas de partage de position, pas d'achats numériques.
 - **Public cible** : 16-17 ans et 18 ans et plus (candidats aux examens d'officiels) ; l'application n'est pas destinée aux enfants.
-- **Sécurité des données** : l'application ne collecte ni ne partage aucune donnée utilisateur ; les données (préférences, progression) restent sur l'appareil ; pas de suppression de compte à proposer (aucun compte).
+- **Sécurité des données** : l'éditeur ne collecte aucune donnée ; préférences, progression et journal restent sur l'appareil ; pas de suppression de compte à proposer (aucun compte). Depuis la 1.4.0, l'assistant IA facultatif envoie, à la demande de l'utilisateur, sa question et des extraits de règlement au service d'IA qu'il a lui-même configuré : par prudence, déclarer « Autre contenu généré par l'utilisateur » comme collecté, facultatif, chiffré en transit, utilisé pour une fonctionnalité de l'application, non partagé à des fins publicitaires.
 - **Application gouvernementale** : non · **Fonctionnalités financières** : aucune · **Santé** : non.
 
 ## Note de version (première publication)
 
 ```
 Première version : plus de 2 300 questions corrigées pour préparer les examens de juge-arbitre (JALA) et d'arbitre (ALA), examens blancs, règlements consultables hors ligne et questions propres à votre ligue.
+```
+
+## Note de version 1.4.0
+
+```
+Nouveau mode Compétition pour le juge-arbitre : assistant réglementaire (avec l'IA de votre choix et votre propre clé : Claude, Gemini, Mistral, OpenAI, OpenRouter ou IA locale), minuteurs avec alerte, journal horodaté pour le rapport et classement de poule à partir des scores réels.
 ```

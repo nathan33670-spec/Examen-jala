@@ -10,6 +10,8 @@ import { renderDocsHome, renderDoc, renderFiches, renderFiche, renderGlossary, r
 import { renderCases, renderCase, renderPouleDrill, renderScheduler, renderChecklists, renderSelfEval } from './practice.js';
 import { initOffline, renderOffline, isStandalone } from './offline.js';
 import { summarize } from './engine.js';
+import { renderLive, renderPouleLive, renderAiSettings, initLive } from './live.js';
+import { aiConfig, aiReady, PROVIDERS, clearAiConfig } from './ai.js';
 
 const main = document.getElementById('main');
 
@@ -252,6 +254,11 @@ async function renderSettings() {
         <div class="seg" role="group" aria-label="Questions par série">${[10, 20, 40].map((n) => `<button data-count="${n}" aria-pressed="${seriesCount(st.level) === n}">${n}</button>`).join('')}</div>
       </section>
       <section class="panel">
+        <h2>Assistant IA</h2>
+        <p class="small muted">${aiReady() ? `Configuré : ${esc(PROVIDERS[aiConfig().provider].name)}.` : 'Aucune IA configurée : l’assistant du mode compétition affiche les passages des règlements.'} Claude, Gemini, Mistral, OpenAI, OpenRouter ou une IA locale, avec votre propre clé.</p>
+        <a class="btn secondary" href="#/reglages/ia">Configurer l’assistant IA</a>
+      </section>
+      <section class="panel">
         <h2>Apparence</h2>
         <div class="seg" role="group" aria-label="Apparence">${[['auto', 'Automatique'], ['light', 'Clair'], ['dark', 'Sombre']].map(([k, t]) => `<button data-theme="${k}" aria-pressed="${state.settings.theme === k}">${t}</button>`).join('')}</div>
       </section>
@@ -309,15 +316,15 @@ async function renderSettings() {
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 2000);
     }
-    if (btn.dataset.act === 'reset' && window.confirm('Effacer toutes les données (préférences, réponses, examens) ?')) {
-      resetAll(); applyTheme(); updateLevelPill(); toast('Données effacées'); renderHome();
+    if (btn.dataset.act === 'reset' && window.confirm('Effacer toutes les données (préférences, réponses, examens, journal, clé d’IA) ?')) {
+      resetAll(); clearAiConfig(); applyTheme(); updateLevelPill(); toast('Données effacées'); renderHome();
     }
   };
 }
 
 // ------------------------------------------------------------------ démarrage
 
-const TABS = { home: 'home', exam: 'exam', res: 'res' };
+const TABS = { home: 'home', live: 'live', exam: 'exam', res: 'res' };
 onRouteChange((meta, path) => {
   document.querySelectorAll('.tabbar a').forEach((a) => a.classList.toggle('active', a.dataset.tab === meta.tab));
   document.getElementById('backBtn').hidden = path === '/' || !meta.back;
@@ -341,6 +348,9 @@ route('/progression', wrap(renderProgress), { tab: TABS.home, back: true });
 route('/entrainement', () => navigate('#/', true));
 route('/ala', () => { setLevel('ALA'); navigate('#/', true); });
 route('/entrainement/session', wrap(() => renderPlaySession(main)), { tab: TABS.home });
+route('/live', wrap(() => renderLive(main)), { tab: TABS.live });
+route('/live/poule', wrap(() => renderPouleLive(main)), { tab: TABS.live, back: true });
+route('/reglages/ia', wrap(() => renderAiSettings(main)), { back: true });
 route('/examen', wrap(() => renderExamSetup(main)), { tab: TABS.exam });
 route('/examen/session', wrap(() => renderExamSession(main)), { tab: TABS.exam });
 route('/examen/resultat/:id', wrap(({ id }) => renderExamResult(main, id)), { tab: TABS.exam, back: true });
@@ -378,4 +388,5 @@ onDataUpdate((info) => {
 applyTheme();
 updateLevelPill();
 initOffline();
+initLive();
 resolve();
