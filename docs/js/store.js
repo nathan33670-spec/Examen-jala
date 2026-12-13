@@ -37,7 +37,27 @@ const blank = () => ({
   drills: { poule: { n: 0, ok: 0 } },
   pdfShas: {},    // chemin PDF -> empreinte téléchargée (mode hors-ligne)
   game: blankActivity(), // réponses par jour
+  live: { incidents: [], timers: [], poule: { names: [], scores: {} } }, // compétition en cours : journal du juge-arbitre et minuteurs
 });
+
+export const INCIDENTS = {
+  retard: 'Retard', forfait: 'Forfait / WO', carton: 'Carton', blessure: 'Blessure / soins', abandon: 'Abandon',
+  reclamation: 'Réclamation', volants: 'Volants', materiel: 'Salle / matériel', horaire: 'Horaire / échéancier', autre: 'Autre',
+};
+
+/** Journal et minuteurs : textes bornés, types connus, horodatages numériques. */
+function cleanLive(l) {
+  const src = clean(l);
+  const str = (x, n) => (typeof x === 'string' ? x.slice(0, n) : '');
+  const incidents = (Array.isArray(src.incidents) ? src.incidents : []).filter((x) => isObj(x) && idOk(x.id)).slice(0, 500)
+    .map((x) => ({ id: x.id, t: num(x.t), type: INCIDENTS[x.type] ? x.type : 'autre', court: str(x.court, 30), text: str(x.text, 1000) }));
+  const timers = (Array.isArray(src.timers) ? src.timers : []).filter((x) => isObj(x) && idOk(x.id)).slice(0, 30)
+    .map((x) => ({ id: x.id, label: str(x.label, 60), end: num(x.end), dur: Math.max(1, Math.min(86400, num(x.dur, 60))) }));
+  const p = clean(src.poule);
+  const poule = { names: (Array.isArray(p.names) ? p.names : []).filter((x) => typeof x === 'string').slice(0, 8).map((x) => x.slice(0, 40)),
+    scores: Object.fromEntries(Object.entries(clean(p.scores)).filter(([k, v]) => /^\d-\d$/.test(k) && typeof v === 'string').map(([k, v]) => [k, v.slice(0, 40)])) };
+  return { incidents, timers, poule };
+}
 
 function newSeed() {
   return Math.random().toString(36).slice(2, 10);
@@ -98,7 +118,7 @@ function normalize(data) {
     settings, q, exams, cases, checklists: boolMap(data.checklists), selfEval,
     drills: { poule: { n: num(poule.n), ok: num(poule.ok) } },
     pdfShas: Object.fromEntries(Object.entries(clean(data.pdfShas)).filter(([, v]) => typeof v === 'string')),
-    game: cleanGame(data.game) };
+    game: cleanGame(data.game), live: cleanLive(data.live) };
 }
 
 /** Compteurs d'activité : nombres seulement, jours au format AAAA-MM-JJ. */

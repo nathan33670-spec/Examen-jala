@@ -5,9 +5,9 @@ import { examBanner } from './quiz.js';
 import { state, save } from './store.js';
 import { questionHtml, findArticle } from './qcommon.js';
 
-const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+export const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
-function docLabel(d) {
+export function docLabel(d) {
   return d.id === 'REGLES' ? 'Règles' : d.code;
 }
 
@@ -202,8 +202,10 @@ export async function renderUpdates(main) {
 // ------------------------------------------------------------------ recherche globale
 
 let corpus = null;
-async function buildCorpus() {
-  if (corpus) return corpus;
+let corpusLigue = null;
+export async function buildCorpus() {
+  if (corpus && corpusLigue === state.settings.ligue) return corpus;
+  corpusLigue = state.settings.ligue;
   const [cat, qdata, fiches, glossary] = await Promise.all([getCatalog(), getQuestions(), getFiches(), getGlossary()]);
   const docs = await Promise.all(cat.docs.filter((d) => !d.ligue || d.ligue === state.settings.ligue).map(async (d) => {
     try {
