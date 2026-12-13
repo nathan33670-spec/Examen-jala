@@ -1,5 +1,5 @@
 {
- "build": "9ba899873285",
+ "build": "4afda6c85c05",
  "core": [
   "./",
   "confidentialite.html",
@@ -149,7 +149,7 @@
   "reglements/text/LNAQ.VETERANS.json",
   "reglements/text/REGLES.json"
  ],
- "coreSize": 3670736,
+ "coreSize": 3671123,
  "pdf": [
   "reglements/pdf/GUI00.01_ADM_Presentation.pdf",
   "reglements/pdf/GUI02.01_PSO_ReglementMedical.pdf",

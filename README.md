@@ -26,7 +26,7 @@ tous les règlements officiels consultables hors ligne.
     configurée, elle rédige une réponse courte et opérationnelle à partir de ces extraits, en citant
     les sources [1], [2]… cliquables. Sans IA ou sans réseau, les passages restent affichés.
   - **IA au choix, avec votre propre clé** (Réglages → Assistant IA) : Claude d'Anthropic (Opus 5.5
-    par défaut, Sonnet 5.5 ou Haiku 5.5, niveau de réflexion réglable), Mistral AI, OpenAI, OpenRouter,
+    par défaut, Sonnet 5.5 ou Haiku 5.5, niveau de réflexion réglable), Gemini de Google, Mistral AI, OpenAI, OpenRouter,
     tout service compatible OpenAI, ou une IA locale (Ollama, LM Studio). La clé reste sur l'appareil
     (option « ne pas mémoriser »), n'est jamais incluse dans l'export et s'efface en un appui ; les
     requêtes partent directement de l'appareil vers le service choisi (réponses en flux).

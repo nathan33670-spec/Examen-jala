@@ -46,7 +46,7 @@ UN ENTRAÎNEMENT DIRECT
 
 EN COMPÉTITION : LE MODE LIVE DU JUGE-ARBITRE
 • Assistant réglementaire : posez votre question, l'application retrouve les articles utiles dans tous les règlements, même hors ligne.
-• IA au choix avec votre propre clé (Claude, Mistral, OpenAI, OpenRouter ou IA locale) : réponse courte qui cite les articles.
+• IA au choix avec votre propre clé (Claude, Gemini, Mistral, OpenAI, OpenRouter ou IA locale) : réponse courte qui cite les articles.
 • Minuteurs : temps de repos, appel et forfait, préparation, intervalles, avec alerte sonore et vibration.
 • Journal du juge-arbitre horodaté pour rédiger le rapport, classement de poule à partir des scores réels.
 
@@ -90,5 +90,5 @@ Première version : plus de 2 300 questions corrigées pour préparer les examen
 ## Note de version 1.4.0
 
 ```
-Nouveau mode Compétition pour le juge-arbitre : assistant réglementaire (avec l'IA de votre choix et votre propre clé : Claude, Mistral, OpenAI, OpenRouter ou IA locale), minuteurs avec alerte, journal horodaté pour le rapport et classement de poule à partir des scores réels.
+Nouveau mode Compétition pour le juge-arbitre : assistant réglementaire (avec l'IA de votre choix et votre propre clé : Claude, Gemini, Mistral, OpenAI, OpenRouter ou IA locale), minuteurs avec alerte, journal horodaté pour le rapport et classement de poule à partir des scores réels.
 ```

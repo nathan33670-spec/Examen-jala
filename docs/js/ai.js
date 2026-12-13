@@ -11,6 +11,8 @@ export const PROVIDERS = {
   anthropic: { name: 'Claude (Anthropic)', kind: 'anthropic', base: 'https://api.anthropic.com/v1', model: 'claude-opus-5-5', key: true,
     models: [['claude-opus-5-5', 'Claude Opus 5.5 — le plus précis'], ['claude-sonnet-5-5', 'Claude Sonnet 5.5 — rapide'], ['claude-haiku-5-5', 'Claude Haiku 5.5 — très rapide, économique']],
     help: 'Créez une clé sur console.anthropic.com (rubrique API Keys).' },
+  gemini: { name: 'Gemini (Google)', kind: 'openai', base: 'https://generativelanguage.googleapis.com/v1beta/openai', model: 'gemini-flash-latest', key: true,
+    help: 'Clé gratuite ou payante à créer sur aistudio.google.com (Get API key). « gemini-flash-latest » suit toujours le dernier modèle Flash ; vous pouvez indiquer un autre modèle Gemini.' },
   mistral: { name: 'Mistral AI', kind: 'openai', base: 'https://api.mistral.ai/v1', model: 'mistral-small-latest', key: true, help: 'Clé à créer sur console.mistral.ai.' },
   openai: { name: 'OpenAI', kind: 'openai', base: 'https://api.openai.com/v1', model: '', key: true, help: 'Clé à créer sur platform.openai.com ; indiquez le nom du modèle.' },
   openrouter: { name: 'OpenRouter', kind: 'openai', base: 'https://openrouter.ai/api/v1', model: '', key: true, help: 'Une clé OpenRouter donne accès à de nombreux modèles ; indiquez son identifiant.' },

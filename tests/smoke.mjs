@@ -326,6 +326,30 @@ await step('assistant IA Claude (API simulée) : clé locale, extraits, citation
   if (await page.evaluate(() => localStorage.getItem('prepa-ja-ai-v1'))) throw new Error('clé non supprimée');
 });
 
+await step('assistant IA Gemini (API compatible OpenAI simulée)', async () => {
+  let seen = null;
+  const url = 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions';
+  await page.route(url, async (route) => {
+    const req = route.request();
+    seen = { h: req.headers(), body: JSON.parse(req.postData()) };
+    const ch = (t) => `data: ${JSON.stringify({ choices: [{ delta: { content: t } }] })}\n\n`;
+    await route.fulfill({ status: 200, headers: { 'content-type': 'text/event-stream', 'access-control-allow-origin': '*' },
+      body: `${ch('Forfait possible **5 minutes** après l’appel ')}${ch('[1].')}data: [DONE]\n\n` });
+  });
+  await go('#/reglages/ia');
+  await page.locator('#aProv').selectOption('gemini');
+  await page.locator('#aKey').fill('gm-test-456');
+  await page.locator('[data-act="save"]').click();
+  await go('#/live');
+  await page.locator('#askQ').fill('Joueur absent après l’appel de son match');
+  await page.locator('#askForm button[type="submit"]').click();
+  await page.locator('.answer a.cite').waitFor({ timeout: 20000 });
+  if (seen.h.authorization !== 'Bearer gm-test-456' || seen.body.model !== 'gemini-flash-latest' || seen.body.messages[0].role !== 'system') throw new Error('requête Gemini incorrecte');
+  await page.unroute(url);
+  await go('#/reglages/ia');
+  await page.locator('[data-act="forget"]').click();
+});
+
 await step('sécurité : import d’un fichier forgé', async () => {
   const evil = '"><meta http-equiv="refresh" content="0;url=https://example.com"><img src=x>';
   const file = JSON.stringify({ data: {

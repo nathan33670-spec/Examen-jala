@@ -255,7 +255,7 @@ async function renderSettings() {
       </section>
       <section class="panel">
         <h2>Assistant IA</h2>
-        <p class="small muted">${aiReady() ? `Configuré : ${esc(PROVIDERS[aiConfig().provider].name)}.` : 'Aucune IA configurée : l’assistant du mode compétition affiche les passages des règlements.'} Claude, Mistral, OpenAI, OpenRouter ou une IA locale, avec votre propre clé.</p>
+        <p class="small muted">${aiReady() ? `Configuré : ${esc(PROVIDERS[aiConfig().provider].name)}.` : 'Aucune IA configurée : l’assistant du mode compétition affiche les passages des règlements.'} Claude, Gemini, Mistral, OpenAI, OpenRouter ou une IA locale, avec votre propre clé.</p>
         <a class="btn secondary" href="#/reglages/ia">Configurer l’assistant IA</a>
       </section>
       <section class="panel">
